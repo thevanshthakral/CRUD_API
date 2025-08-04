@@ -25,7 +25,7 @@ func main() {
 		log.Fatalf("failed opening connection %v", err)
 	}
 	defer client.Close()
-7
+
 	if err := client.Schema.Create(context.Background()); err != nil {
 		log.Fatalf("failed creating schema resources : %v", err)
 	}
