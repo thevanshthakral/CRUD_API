@@ -8,21 +8,31 @@ import (
 	"CRUD_API/ent"
 	"CRUD_API/graph/model"
 	"context"
+	"fmt"             
 	"strconv"
+	"strings"
 )
 
 // CreateUser is the resolver for the CreateUser field.
 func (r *mutationResolver) CreateUser(ctx context.Context, input model.CreateUser) (*ent.User, error) {
-	user, err := r.Client.User.Create().             /////----- this starts the ent query to create the new user
+	if input.Email == "" || !strings.Contains(input.Email, "@") {
+		return nil, fmt.Errorf("should be a valid mail") 
+	}
+
+	user, err := r.Client.User.Create().
 		SetName(input.Name).
-		SetEmail(input.Email).     ///------ these three are the fields you can access directly 
+		SetEmail(input.Email).
 		SetAge(int(input.Age)).
 		Save(ctx)
+
 	if err != nil {
 		return nil, err
 	}
+
 	return user, nil
 }
+
+
 
 // UpdateUser is the resolver for the UpdateUser field.
 func (r *mutationResolver) UpdateUser(ctx context.Context, id string, input model.UpdateUser) (*ent.User, error) {
