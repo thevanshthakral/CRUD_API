@@ -6,9 +6,11 @@ package graph
 
 import (
 	"CRUD_API/ent"
+	"CRUD_API/ent/user"
 	"CRUD_API/graph/model"
+	"CRUD_API/utils"
 	"context"
-	"fmt"             
+	"fmt"
 	"strconv"
 	"strings"
 )
@@ -16,13 +18,14 @@ import (
 // CreateUser is the resolver for the CreateUser field.
 func (r *mutationResolver) CreateUser(ctx context.Context, input model.CreateUser) (*ent.User, error) {
 	if input.Email == "" || !strings.Contains(input.Email, "@") {
-		return nil, fmt.Errorf("should be a valid mail") 
+		return nil, fmt.Errorf("should be a valid email")
 	}
 
 	user, err := r.Client.User.Create().
 		SetName(input.Name).
 		SetEmail(input.Email).
 		SetAge(int(input.Age)).
+		SetPassword(input.Password).
 		Save(ctx)
 
 	if err != nil {
@@ -32,11 +35,13 @@ func (r *mutationResolver) CreateUser(ctx context.Context, input model.CreateUse
 	return user, nil
 }
 
-
-
 // UpdateUser is the resolver for the UpdateUser field.
 func (r *mutationResolver) UpdateUser(ctx context.Context, id string, input model.UpdateUser) (*ent.User, error) {
-	Userid, _ := strconv.Atoi(id)
+	Userid, err := strconv.Atoi(id)
+	if err != nil {
+		return nil, fmt.Errorf("invalid user ID")
+	}
+
 	update := r.Client.User.UpdateOneID(Userid)
 	if input.Name != nil {
 		update = update.SetName(*input.Name)
@@ -47,25 +52,83 @@ func (r *mutationResolver) UpdateUser(ctx context.Context, id string, input mode
 	if input.Age != nil {
 		update = update.SetAge(int(*input.Age))
 	}
+	if input.Password != nil {
+		update = update.SetPassword(*input.Password)
+
+	}
 	return update.Save(ctx)
 }
 
 // Deleteuser is the resolver for the deleteuser field.
 func (r *mutationResolver) Deleteuser(ctx context.Context, id string) (bool, error) {
-	deleteId, _ := strconv.Atoi(id)
-	err := r.Client.User.DeleteOneID(deleteId).Exec(ctx)
-	return true, err
+	deleteId, err := strconv.Atoi(id)
+	if err != nil {
+		return false, fmt.Errorf("invalid user ID")
+	}
+
+	err = r.Client.User.DeleteOneID(deleteId).Exec(ctx)
+	if err != nil {
+		return false, err
+	}
+
+	return true, nil
+}
+
+// Login is the resolver for the login field.
+func (r *mutationResolver) Login(ctx context.Context, input model.LoginInput) (*model.Loginpayload, error) {
+	u, err := r.Client.User.
+		Query().
+		Where(user.EmailEQ(input.Email)).
+		Only(ctx)
+
+	if err != nil {
+		// User not found
+		return &model.Loginpayload{
+			Success: false,
+			Message: "User not found",
+		}, nil
+	}
+
+	if u.Password != input.Password {
+		return &model.Loginpayload{
+			Success: false,
+			Message: "Invalid password",
+		}, nil
+	}
+
+	token, err := utils.GenerateJWT(u.ID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to generate token: %v", err)
+	}
+
+	return &model.Loginpayload{
+		Token:   &token,
+		Message: "Login successful",
+		Success: true,
+	}, nil
 }
 
 // Users is the resolver for the users field.
 func (r *queryResolver) Users(ctx context.Context) ([]*ent.User, error) {
-	return r.Client.User.Query().All(ctx)
+	users, err := r.Client.User.Query().All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return users, nil
 }
 
 // UserID is the resolver for the UserId field.
 func (r *queryResolver) UserID(ctx context.Context, id string) (*ent.User, error) {
-	newid, _ := strconv.Atoi(id)
-	user, _ := r.Client.User.Get(ctx, newid)
+	newid, err := strconv.Atoi(id)
+	if err != nil {
+		return nil, fmt.Errorf("invalid user ID")
+	}
+
+	user, err := r.Client.User.Get(ctx, newid)
+	if err != nil {
+		return nil, err
+	}
+
 	return user, nil
 }
 
@@ -86,3 +149,75 @@ func (r *Resolver) User() UserResolver { return &userResolver{r} }
 type mutationResolver struct{ *Resolver }
 type queryResolver struct{ *Resolver }
 type userResolver struct{ *Resolver }
+
+// // Deleteuser is the resolver for the deleteuser field.
+// 	func (r *mutationResolver) Deleteuser(ctx context.Context, id string) ( bool,  error){
+// 		panic(fmt.Errorf("not implemented: Deleteuser - deleteuser"))
+// 	}
+
+// // Login is the resolver for the login field.
+// 	func (r *mutationResolver) Login(ctx context.Context, input model.LoginInput) ( *model.Loginpayload,  error){
+// 		panic(fmt.Errorf("not implemented: Login - login"))
+// 	}
+
+// // Users is the resolver for the users field.
+// 	func (r *queryResolver) Users(ctx context.Context) ( []*ent.User,  error){
+// 		panic(fmt.Errorf("not implemented: Users - users"))
+// 	}
+
+// // UserID is the resolver for the UserId field.
+// 	func (r *queryResolver) UserID(ctx context.Context, id string) ( *ent.User,  error){
+// 		panic(fmt.Errorf("not implemented: UserID - UserId"))
+// 	}
+
+// // Age is the resolver for the age field.
+// 	func (r *userResolver) Age(ctx context.Context, obj *ent.User) ( int32,  error){
+// 		panic(fmt.Errorf("not implemented: Age - age"))
+// 	}
+
+// // Mutation returns MutationResolver implementation.
+// 	func (r *Resolver) Mutation() MutationResolver { return &mutationResolver{r} }
+// // Query returns QueryResolver implementation.
+// 	func (r *Resolver) Query() QueryResolver { return &queryResolver{r} }
+// // User returns UserResolver implementation.
+// 	func (r *Resolver) User() UserResolver { return &userResolver{r} }
+
+// type mutationResolver struct { *Resolver }
+// type queryResolver struct { *Resolver }
+// type userResolver struct { *Resolver }
+
+// // // Deleteuser is the resolver for the deleteuser field.
+// // 	func (r *mutationResolver) Deleteuser(ctx context.Context, id string) ( bool,  error){
+// // 		panic(fmt.Errorf("not implemented: Deleteuser - deleteuser"))
+// // 	}
+
+// // // Login is the resolver for the login field.
+// // 	func (r *mutationResolver) Login(ctx context.Context, input model.LoginInput) ( *model.Loginpayload,  error){
+// // 		panic(fmt.Errorf("not implemented: Login - login"))
+// // 	}
+
+// // // Users is the resolver for the users field.
+// // 	func (r *queryResolver) Users(ctx context.Context) ( []*ent.User,  error){
+// // 		panic(fmt.Errorf("not implemented: Users - users"))
+// // 	}
+
+// // // UserID is the resolver for the UserId field.
+// // 	func (r *queryResolver) UserID(ctx context.Context, id string) ( *ent.User,  error){
+// // 		panic(fmt.Errorf("not implemented: UserID - UserId"))
+// // 	}
+
+// // // Age is the resolver for the age field.
+// // 	func (r *userResolver) Age(ctx context.Context, obj *ent.User) ( int32,  error){
+// // 		panic(fmt.Errorf("not implemented: Age - age"))
+// // 	}
+
+// // // Mutation returns MutationResolver implementation.
+// // 	func (r *Resolver) Mutation() MutationResolver { return &mutationResolver{r} }
+// // // Query returns QueryResolver implementation.
+// // 	func (r *Resolver) Query() QueryResolver { return &queryResolver{r} }
+// // // User returns UserResolver implementation.
+// // 	func (r *Resolver) User() UserResolver { return &userResolver{r} }
+
+// // type mutationResolver struct { *Resolver }
+// // type queryResolver struct { *Resolver }
+// // type userResolver struct { *Resolver }

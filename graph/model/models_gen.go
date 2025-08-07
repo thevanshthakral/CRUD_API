@@ -3,9 +3,16 @@
 package model
 
 type CreateUser struct {
-	Name  string `json:"name"`
-	Email string `json:"email"`
-	Age   int32  `json:"age"`
+	Name     string `json:"name"`
+	Email    string `json:"email"`
+	Age      int32  `json:"age"`
+	Password string `json:"password"`
+}
+
+type Loginpayload struct {
+	Token   *string `json:"token,omitempty"`
+	Message string  `json:"message"`
+	Success bool    `json:"success"`
 }
 
 type Mutation struct {
@@ -15,7 +22,13 @@ type Query struct {
 }
 
 type UpdateUser struct {
-	Name  *string `json:"name,omitempty"`
-	Email *string `json:"email,omitempty"`
-	Age   *int32  `json:"age,omitempty"`
+	Name     *string `json:"name,omitempty"`
+	Email    *string `json:"email,omitempty"`
+	Age      *int32  `json:"age,omitempty"`
+	Password *string `json:"password,omitempty"`
+}
+
+type LoginInput struct {
+	Email    string `json:"email"`
+	Password string `json:"password"`
 }

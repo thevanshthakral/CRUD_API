@@ -13,13 +13,9 @@ type User struct {
 // Fields of the User.
 func (User) Fields() []ent.Field {
 	return []ent.Field{
-		field.String("name").NotEmpty(),
+		field.String("name"),
 		field.String("email").Unique(),
-		field.Int("age").Positive(),
+		field.Int("age"),
+		field.String("password"), // ✅ Add this field
 	}
 }
-
-// // Edges of the User.
-// func (User) Edges() []ent.Edge {
-// 	return nil
-// }

@@ -7,18 +7,33 @@ type User {
   name: String!
   email: String!
   age: Int!
+  password: String!
 }
 
 input CreateUser {
   name: String!
   email: String!
   age: Int!
+  password: String!
 }
 input UpdateUser {
   name: String
   email: String
   age: Int
+  password: String
 }
+
+input loginInput {
+  email : String!
+  password : String!
+}
+
+ type Loginpayload {
+token : String
+message : String!
+success : Boolean!
+ }
+
 
 type Query {
   users: [User!]!
@@ -26,9 +41,9 @@ type Query {
 }
 
 
-
 type Mutation {
   CreateUser(input: CreateUser!): User!
   UpdateUser(id:ID!, input: UpdateUser!): User!
   deleteuser(id: ID!): Boolean!
+  login(input: loginInput!): Loginpayload!
 }
