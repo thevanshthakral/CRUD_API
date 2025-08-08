@@ -1,0 +1,31 @@
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Go build output
+*.test
+*.out
+
+# Dependency directories
+vendor/
+
+# Environment variables
+.env
+
+# IDE configs
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Optional: gqlgen/ent generated code (if you don't want to track)
+# /ent/generated/
+# /graph/generated/
