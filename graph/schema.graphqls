@@ -1,13 +1,8 @@
-# GraphQL schema example
-#
-# https://gqlgen.com/getting-started/
-
-type User {              
+type User {
   id: ID!
   name: String!
   email: String!
   age: Int!
-  password: String!
 }
 
 input CreateUser {
@@ -16,6 +11,7 @@ input CreateUser {
   age: Int!
   password: String!
 }
+
 input UpdateUser {
   name: String
   email: String
@@ -24,26 +20,26 @@ input UpdateUser {
 }
 
 input loginInput {
-  email : String!
-  password : String!
+  email: String!
+  password: String!
 }
 
- type Loginpayload {
-token : String
-message : String!
-success : Boolean!
- }
-
+type Loginpayload {
+  token: String
+  message: String!
+  success: Boolean!
+}
 
 type Query {
   users: [User!]!
-  UserId(id:ID!): User
+  UserId(id: ID!): User
+  me: User! 
 }
 
 
 type Mutation {
   CreateUser(input: CreateUser!): User!
-  UpdateUser(id:ID!, input: UpdateUser!): User!
+  UpdateUser(id: ID!, input: UpdateUser!): User!
   deleteuser(id: ID!): Boolean!
   login(input: loginInput!): Loginpayload!
 }
